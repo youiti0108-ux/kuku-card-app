@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#f7f2e8"/>
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#ffffff" stroke="#dccfb9" stroke-width="4"/>
+  <circle cx="92" cy="36" r="15" fill="#f3b74b" opacity="0.85"/>
+  <text x="64" y="58" font-size="28" text-anchor="middle" fill="#1d5c49" font-family="'Yu Gothic', sans-serif" font-weight="700">9×9</text>
+  <text x="64" y="89" font-size="18" text-anchor="middle" fill="#bc3d37" font-family="'Yu Gothic', sans-serif" font-weight="700">れんしゅう</text>
+</svg>

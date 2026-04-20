@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>計算カードれんしゅう</title>
+  <meta name="theme-color" content="#2e7d65">
+  <meta name="description" content="九九と計算カードの練習を、家族で使いやすい形にまとめたPWA対応アプリです。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="計算カードれんしゅう">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <p class="eyebrow">学校でも おうちでも つかいやすい</p>
+      <h1>計算カードれんしゅう</h1>
+      <p class="subtitle">九九の練習と、カード練習用のストップウォッチをひとつにまとめました。</p>
+    </header>
+
+    <main>
+      <section id="settings-screen" class="screen active" aria-labelledby="settings-title">
+        <div class="panel">
+          <h2 id="settings-title">1. 設定画面</h2>
+
+          <div class="setting-block">
+            <h3>使うモード</h3>
+            <div id="app-mode-options" class="option-grid double" aria-label="使うモード"></div>
+          </div>
+
+          <div id="practice-settings-group">
+            <div class="setting-block">
+              <h3>段をえらぶ</h3>
+              <div id="dan-options" class="option-grid" aria-label="段の選択"></div>
+            </div>
+
+            <div class="setting-block">
+              <h3>出題モード</h3>
+              <div id="order-options" class="option-grid triple" aria-label="出題モード"></div>
+            </div>
+
+            <div class="setting-block">
+              <h3>解答方法</h3>
+              <div id="answer-mode-options" class="option-grid double" aria-label="解答方法"></div>
+            </div>
+          </div>
+
+          <div id="stopwatch-settings-group" class="setting-block hidden">
+            <h3>ストップウォッチモード</h3>
+            <div class="simple-guide-card">
+              <p class="simple-guide-title">準備OK？</p>
+              <p>実物の計算カードを使って練習するための、タイム測定専用モードです。</p>
+              <p>スマホでは大きなボタンで操作でき、PCではキーボードでも使えます。</p>
+            </div>
+          </div>
+
+          <div class="action-row single">
+            <button id="start-practice-button" class="primary-button wide-button" type="button">はじめる</button>
+          </div>
+        </div>
+
+        <div class="panel history-panel">
+          <div class="section-head">
+            <h2>直近5回の履歴</h2>
+            <button id="clear-history-button" class="subtle-button" type="button">履歴を消す</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <section id="practice-screen" class="screen" aria-labelledby="practice-title">
+        <div class="panel practice-panel">
+          <div class="practice-top">
+            <div>
+              <h2 id="practice-title">2. 練習画面</h2>
+              <p id="status-summary" class="status-summary"></p>
+            </div>
+            <div class="progress-chip" id="progress-text">1 / 9問目</div>
+          </div>
+
+          <div id="kuku-practice-content">
+            <div class="info-cards">
+              <div class="info-card">
+                <span class="info-label">選んだ段</span>
+                <strong id="selected-dan-label">2の段</strong>
+              </div>
+              <div class="info-card">
+                <span class="info-label">出題モード</span>
+                <strong id="selected-order-label">上がり</strong>
+              </div>
+              <div class="info-card">
+                <span class="info-label">解答方法</span>
+                <strong id="selected-answer-mode-label">口頭</strong>
+              </div>
+            </div>
+
+            <div class="question-box" aria-live="polite">
+              <p class="question-caption">つぎのもんだい</p>
+              <div id="question-text" class="question-text">3 × 4 = ?</div>
+            </div>
+
+            <div id="oral-mode-box" class="answer-box">
+              <p class="answer-guidance">こえに出して こたえたら、ボタンか spaceキーでつぎへ進みます。</p>
+            </div>
+
+            <div id="keyboard-mode-box" class="answer-box hidden">
+              <label for="answer-input" class="answer-label">こたえを入力</label>
+              <input
+                id="answer-input"
+                class="answer-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                enterkeyhint="next"
+                autocomplete="off"
+                placeholder="数字を入力"
+              >
+              <p class="answer-guidance">数字を入れて、次へボタンか spaceキーで進みます。空らんのままでも進めます。</p>
+            </div>
+
+            <div class="shortcut-box">
+              <strong>操作のしかた</strong>
+              <p>スマホ: 大きなボタンで操作 / PC: space・Enter・数字キーも使えます</p>
+            </div>
+
+            <div class="mobile-action-grid">
+              <button id="next-question-button" class="primary-button wide-button" type="button">次へ</button>
+            </div>
+          </div>
+
+          <div id="stopwatch-only-content" class="hidden">
+            <div class="stopwatch-hero">
+              <p class="stopwatch-ready">準備OK？</p>
+              <p class="stopwatch-message">紙のカードを持って、ボタンまたは spaceキーでスタート / 停止できます。</p>
+              <div class="stopwatch-display-large" id="stopwatch-only-display">00:00.0</div>
+              <p class="stopwatch-hint">スマホはボタン操作、PCは spaceキー / Rキーでも使えます</p>
+            </div>
+          </div>
+
+          <div class="timer-panel">
+            <div class="timer-readout">
+              <p class="timer-label">ストップウォッチ</p>
+              <div id="timer-display" class="timer-display">00:00.0</div>
+            </div>
+            <div class="timer-buttons">
+              <button id="timer-start-button" class="primary-button timer-action-button" type="button">開始</button>
+              <button id="timer-stop-button" class="subtle-button timer-action-button" type="button">停止</button>
+              <button id="timer-reset-button" class="subtle-button timer-action-button" type="button">リスタート</button>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="back-to-settings-button" class="subtle-button wide-button" type="button">設定にもどる</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="result-screen" class="screen" aria-labelledby="result-title">
+        <div class="panel">
+          <h2 id="result-title">3. 結果画面</h2>
+
+          <div class="result-summary-card">
+            <p id="result-message" class="result-message">よくできました！</p>
+            <div class="result-grid">
+              <div class="result-item">
+                <span class="info-label">モード</span>
+                <strong id="result-mode">九九練習モード</strong>
+              </div>
+              <div class="result-item">
+                <span class="info-label">かかった時間</span>
+                <strong id="result-time">00:00.0</strong>
+              </div>
+              <div class="result-item">
+                <span class="info-label">問題数</span>
+                <strong id="result-total">9問</strong>
+              </div>
+              <div class="result-item" id="result-score-block">
+                <span class="info-label">正答数</span>
+                <strong id="result-correct">7 / 9</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="marking-section" class="marking-section hidden">
+            <div class="section-head">
+              <h3>まとめて ○付け</h3>
+              <p class="marking-note">先生がプリントに赤ペンで丸をつけてくれたような気持ちで見られる画面です。</p>
+            </div>
+            <div id="marking-list" class="marking-list"></div>
+          </div>
+
+          <div class="panel inner-panel">
+            <h3>履歴</h3>
+            <div id="result-history-list" class="history-list"></div>
+          </div>
+
+          <div class="action-row">
+            <button id="retry-button" class="primary-button wide-button" type="button">もう一度やる</button>
+            <button id="result-settings-button" class="subtle-button wide-button" type="button">設定画面へ</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
