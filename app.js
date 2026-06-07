@@ -35,6 +35,9 @@ const state = {
   currentIndex: 0,
   answers: [],
   practiceFinishedAt: 0,
+  // 「次へ」の二重実行を防ぐためのガードです。
+  // space 長押しや、同じ操作から click / keydown が重なったときに使います。
+  isAdvancingQuestion: false,
   timer: {
     running: false,
     elapsedMs: 0,
@@ -143,7 +146,7 @@ function applyStandaloneClass() {
 function bindEvents() {
   elements.startPracticeButton.addEventListener("click", startSession);
   elements.clearHistoryButton.addEventListener("click", clearHistory);
-  elements.nextQuestionButton.addEventListener("click", handleNextAction);
+  elements.nextQuestionButton.addEventListener("click", () => handleNextAction("button"));
   elements.timerStartButton.addEventListener("click", startTimer);
   elements.timerStopButton.addEventListener("click", handleTimerStop);
   elements.timerResetButton.addEventListener("click", handleTimerReset);
@@ -160,7 +163,7 @@ function bindEvents() {
   elements.answerInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && state.screen === "practice" && state.settings.appMode === "kuku") {
       event.preventDefault();
-      handleNextAction();
+      handleNextAction("input-enter");
     }
   });
 
@@ -226,6 +229,12 @@ function handleGlobalKeydown(event) {
     return;
   }
 
+  // キー長押しで次の問題が連続して進まないようにします。
+  if (event.repeat) {
+    event.preventDefault();
+    return;
+  }
+
   if (isRestartKey) {
     event.preventDefault();
     handleTimerReset();
@@ -239,19 +248,33 @@ function handleGlobalKeydown(event) {
     return;
   }
 
-  handleNextAction();
+  handleNextAction("document-keydown");
 }
 
-function handleNextAction() {
+function handleNextAction(source = "unknown") {
   if (state.screen !== "practice" || state.settings.appMode !== "kuku" || !state.questions.length) {
     return;
   }
 
+  // 入力モードで問題が1問飛びになる不具合を防ぐため、
+  // 「次へ」処理は必ずこの関数を1回だけ通すようにしています。
+  if (state.isAdvancingQuestion) {
+    return;
+  }
+
+  state.isAdvancingQuestion = true;
   moveToNextQuestion();
+
+  // 同じキー操作から続けて別イベントが来ても、1回だけで止めます。
+  // 次の操作では通常どおり進めるように、直後にロックを解除します。
+  window.setTimeout(() => {
+    state.isAdvancingQuestion = false;
+  }, 0);
 }
 
 function startSession() {
   state.practiceFinishedAt = 0;
+  state.isAdvancingQuestion = false;
   resetTimer();
 
   if (state.settings.appMode === "stopwatch") {
@@ -553,6 +576,7 @@ function showScreen(screenName) {
 }
 
 function handleBackToSettings() {
+  state.isAdvancingQuestion = false;
   stopTimer();
   resetTimer();
   showScreen("settings");
